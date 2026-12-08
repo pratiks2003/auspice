@@ -162,17 +162,16 @@ class FilterData extends React.Component {
     const filterNames = Reflect.ownKeys(this.props.activeFilters)
       .filter((filterName) => this.props.activeFilters[filterName].length > 0);
     return filterNames.map((filterName) => {
-      const filters = this.props.activeFilters[filterName];
-      const n = filters.filter((f) => f.active).length;
-      const hasToggleSupport = filters.every((f) => 'active' in f);
+      const values = this.props.activeFilters[filterName];
+      const n = values.filter((f) => f.active).length;
+      const allValues = values.map((f) => f.value);
       return {
         filterName,
         displayName: filterBadgeDisplayName(n, this.getFilterTitle(filterName)),
         anyFiltersActive: () => this.props.activeFilters[filterName].filter((f) => f.active).length>0,
-        canMakeInactive: hasToggleSupport,
         remove: () => {this.props.dispatch(applyFilter("set", filterName, []));},
-        activate: () => {this.props.dispatch(applyFilter("add", filterName, this.props.activeFilters[filterName].map((f) => f.value)));},
-        inactivate: () => {this.props.dispatch(applyFilter("inactivate", filterName, this.props.activeFilters[filterName].map((f) => f.value)));}
+        activate: () => {this.props.dispatch(applyFilter("add", filterName, allValues));},
+        inactivate: () => {this.props.dispatch(applyFilter("inactivate", filterName, allValues));}
       };
     });
   }
@@ -226,7 +225,7 @@ class FilterData extends React.Component {
               <div style={{display: 'inline-block', margin: '2px'}} key={filter.displayName}>
                 <FilterBadge
                   active={filter.anyFiltersActive()}
-                  canMakeInactive={filter.canMakeInactive}
+                  canMakeInactive
                   id={filter.displayName}
                   remove={filter.remove}
                   activate={filter.activate}
